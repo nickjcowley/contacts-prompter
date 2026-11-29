@@ -1,10 +1,10 @@
 // When you deploy: bump this AND the ?v= numbers in index.html (and below).
-const CACHE_NAME = "peoplelog-v2.1.2";
+const CACHE_NAME = "peoplelog-v2.1.3";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=2.1.2",
-  "./app.js?v=2.1.2",
+  "./styles.css?v=2.1.3",
+  "./app.js?v=2.1.3",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",

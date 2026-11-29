@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=2.1.2" />
+  <link rel="stylesheet" href="./styles.css?v=2.1.3" />
 </head>
 <body>
   <!-- SIGN-IN -->
@@ -281,7 +281,7 @@
           <input type="password" id="gemini-key-input" placeholder="AIza…" autocomplete="off" />
           <label for="gemini-model-input" class="mt-xs">Model</label>
           <input type="text" id="gemini-model-input" placeholder="gemini-flash-latest" />
-          <p class="muted small-text mt-xs">Use a key from a project with billing turned on, so Google doesn't use your notes to improve its products. Stored in your Firestore account. If someone gave you access to PeopleLog, they'll enter their key here for you.</p>
+          <p class="muted small-text mt-xs">Use a key from a project with billing turned on, so Google doesn't use your notes to improve its products. Stored in your Firestore account. To find the key, search your password manager for <strong>Gemini API key</strong> (it starts with AIza). If someone gave you access to PeopleLog, they'll enter their key here for you.</p>
           <button type="button" id="save-settings-btn" class="btn btn-primary btn-sm">Save</button>
           <span id="settings-status" class="small-text"></span>
         </div>
@@ -294,7 +294,7 @@
             <label class="btn btn-secondary btn-sm">Restore backup<input type="file" id="restore-input" accept=".json,.txt,application/json,text/plain" hidden /></label>
           </div>
           <span id="data-status" class="small-text"></span>
-          <p class="muted small-text"><span id="app-version">Version 2.1.2.</span> Save backup opens your phone's share menu: choose Google Drive, OneDrive, Files or iCloud Drive. <button type="button" id="download-json-btn" class="btn-link btn-link-inline">Download to this device instead</button></p>
+          <p class="muted small-text"><span id="app-version">Version 2.1.3.</span> Save backup opens your phone's share menu: choose Google Drive, OneDrive, Files or iCloud Drive. <button type="button" id="download-json-btn" class="btn-link btn-link-inline">Download to this device instead</button></p>
           <p id="last-backup" class="muted small-text"></p>
           <p class="muted small-text">The backup file isn't encrypted. Keep it somewhere private, such as your own iCloud Drive or Google Drive.</p>
         </div>
@@ -325,13 +325,13 @@
         <h3 class="field-label mt-xs">After installing</h3>
         <ol class="install-list">
           <li>Open PeopleLog from your home screen and tap <strong>Sign in with Google</strong>. Use the Google account you were given access with. Any other account can sign in but won't be able to load or save.</li>
-          <li>You don't need a Gemini key of your own. The person who gave you access adds theirs once, in <strong>&#9881; Settings &rarr; Gemini API key</strong> on your phone. Please don't copy it or share it.</li>
+          <li>You don't need a Gemini key of your own. The person who gave you access adds theirs once, in <strong>&#9881; Settings &rarr; Gemini API key</strong> on your phone, copying it from their password manager (search for <strong>Gemini API key</strong>). Please don't copy it or share it.</li>
           <li>Once a month, save a backup: <strong>&#9881; Settings &rarr; Save backup</strong>, then choose Google Drive, OneDrive or Files. PeopleLog reminds you when one is due.</li>
         </ol>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=2.1.2"></script>
+  <script type="module" src="./app.js?v=2.1.3"></script>
 </body>
 </html>
