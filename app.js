@@ -1377,35 +1377,32 @@ function markBackedUp(how) {
   setTimeout(() => ($("data-status").textContent = ""), 4000);
   renderBackupReminder();
 }
-function downloadBackup(json, name) {
+function downloadBackup(json, name, why) {
   const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  markBackedUp("Backup downloaded.");
+  markBackedUp(why ? `Backup downloaded (${why}).` : "Backup downloaded.");
 }
 async function saveBackup(forceDownload) {
+  // Shared as .txt: every browser that can share files accepts plain text,
+  // while some refuse .json. Restore reads either.
   const json = backupJson(), base = `peoplelog-backup-${todayISO()}`;
-  if (!forceDownload && navigator.share && navigator.canShare) {
-    // Android's Chrome won't share .json files, so fall back to the same contents as .txt
-    for (const [name, type] of [[base + ".json", "application/json"], [base + ".txt", "text/plain"]]) {
-      const file = new File([json], name, { type });
-      let can = false;
-      try { can = navigator.canShare({ files: [file] }); } catch { /* unsupported */ }
-      if (!can) continue;
-      try {
-        await navigator.share({ files: [file], title: "PeopleLog backup" });
-        markBackedUp("Backup saved.");
-        return;
-      } catch (err) {
-        if (err.name === "AbortError") return; // closed the share menu: nothing saved
-        break; // sharing failed for another reason: download instead
-      }
-    }
+  if (forceDownload) return downloadBackup(json, base + ".json");
+  if (!navigator.share || !navigator.canShare) return downloadBackup(json, base + ".json", "this browser can't open the share menu");
+  const file = new File([json], base + ".txt", { type: "text/plain" });
+  let can = false;
+  try { can = navigator.canShare({ files: [file] }); } catch { /* unsupported */ }
+  if (!can) return downloadBackup(json, base + ".json", "this browser can't share files");
+  try {
+    await navigator.share({ files: [file], title: "PeopleLog backup" });
+    markBackedUp("Backup saved.");
+  } catch (err) {
+    if (err.name === "AbortError") return; // closed the share menu: nothing saved
+    downloadBackup(json, base + ".json", `sharing failed: ${err.name || err.message}`);
   }
-  downloadBackup(json, base + ".json");
 }
 $("export-json-btn").addEventListener("click", () => saveBackup(false));
 $("download-json-btn").addEventListener("click", () => saveBackup(true));

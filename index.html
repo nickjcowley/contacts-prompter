@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=2.1.1" />
+  <link rel="stylesheet" href="./styles.css?v=2.1.2" />
 </head>
 <body>
   <!-- SIGN-IN -->
@@ -294,7 +294,7 @@
             <label class="btn btn-secondary btn-sm">Restore backup<input type="file" id="restore-input" accept=".json,.txt,application/json,text/plain" hidden /></label>
           </div>
           <span id="data-status" class="small-text"></span>
-          <p class="muted small-text">Save backup opens your phone's share menu: choose Google Drive, OneDrive, Files or iCloud Drive. <button type="button" id="download-json-btn" class="btn-link btn-link-inline">Download to this device instead</button></p>
+          <p class="muted small-text"><span id="app-version">Version 2.1.2.</span> Save backup opens your phone's share menu: choose Google Drive, OneDrive, Files or iCloud Drive. <button type="button" id="download-json-btn" class="btn-link btn-link-inline">Download to this device instead</button></p>
           <p id="last-backup" class="muted small-text"></p>
           <p class="muted small-text">The backup file isn't encrypted. Keep it somewhere private, such as your own iCloud Drive or Google Drive.</p>
         </div>
@@ -332,6 +332,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=2.1.1"></script>
+  <script type="module" src="./app.js?v=2.1.2"></script>
 </body>
 </html>
