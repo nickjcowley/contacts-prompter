@@ -10,7 +10,9 @@ Runs as an installable web app (PWA) on GitHub Pages, with sign-in and sync thro
 - **Home screen prompts** – key dates in the next 30 days and people with open "ask next time" items.
 - **Person page** – who they are, things to ask (tick when done), key dates, connections, and a dated notes timeline. "Write a note about this person" aims the note at them.
 - **Phone contact** – on Android Chrome, link a person to a phonebook contact (on their page, or when adding them). PeopleLog keeps a copy of the name, numbers and emails, with Call / Text / Email buttons; use *Refresh from phone* if they change. Browsers can't hold a live link into the phonebook. Phone details are never sent to Gemini.
-- **Settings** – Gemini key and model, bulk import from pasted text, backup download and restore, sign out (also clears the copy stored on the device).
+- **Settings** – Gemini key and model, bulk import from pasted text, backup download and restore, install instructions, sign out (also clears the copy stored on the device).
+- **Backup reminder** – if there's been no backup for 30 days, a card on the home screen offers one ("Remind me later" hides it for a week on that device). The last backup date is kept in your settings, so it follows you across devices.
+- **Install help** – "How to install on your phone" on the sign-in screen, a one-off banner when PeopleLog is opened in a browser tab, and in Settings.
 
 ## One-off setup
 

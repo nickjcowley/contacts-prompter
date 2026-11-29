@@ -52,7 +52,7 @@ const CATEGORIES = ["Work", "Social", "Both"];
 let currentUser = null;
 let people = [];               // [{id, ...data}]
 let activePersonId = null;
-let settings = { geminiApiKey: "", geminiModel: "" };
+let settings = { geminiApiKey: "", geminiModel: "", lastBackupAt: "" };
 let unsubscribePeople = null;
 let filterCat = "All";
 let sortMode = "recent";
@@ -422,6 +422,8 @@ async function loadSettings() {
   }
   $("gemini-key-input").value = settings.geminiApiKey || "";
   $("gemini-model-input").value = settings.geminiModel || "";
+  renderBackupReminder();
+  renderInstallBanner();
 }
 
 $("save-settings-btn").addEventListener("click", async () => {
@@ -535,6 +537,7 @@ function renderPrompts() {
     : "";
 
   $("prompts-panel").classList.toggle("hidden", !upcoming.length && !withFollow.length);
+  renderBackupReminder();
   $("prompts-panel").querySelectorAll("[data-open]").forEach((b) =>
     b.addEventListener("click", () => openPerson(b.dataset.open))
   );
@@ -1369,6 +1372,90 @@ $("export-json-btn").addEventListener("click", () => {
   a.download = `peoplelog-backup-${todayISO()}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  settings.lastBackupAt = new Date().toISOString();
+  setDoc(settingsRef(), { lastBackupAt: settings.lastBackupAt }, { merge: true }).catch((err) =>
+    console.warn("Could not record backup date:", err.message)
+  );
+  renderBackupReminder();
+});
+
+// Monthly backup reminder. The last backup date is kept in your own settings,
+// so it follows you across devices; "Remind me later" is remembered on this device only.
+const BACKUP_DAYS = 30, SNOOZE_DAYS = 7;
+const snoozeKey = () => `peoplelog-backup-snooze-${currentUser ? currentUser.uid : ""}`;
+const localGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const localSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
+
+function renderBackupReminder() {
+  const last = settings.lastBackupAt ? new Date(settings.lastBackupAt) : null;
+  const days = last && !isNaN(last) ? Math.floor((Date.now() - last.getTime()) / 864e5) : null;
+  $("last-backup").textContent = days == null
+    ? "No backup downloaded yet."
+    : `Last backup: ${last.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.`;
+  const snoozedUntil = Number(localGet(snoozeKey()) || 0);
+  const due = !!currentUser && people.length > 0 && (days == null || days >= BACKUP_DAYS) && Date.now() > snoozedUntil;
+  $("backup-reminder").classList.toggle("hidden", !due);
+  if (due) {
+    $("backup-reminder-text").textContent =
+      (days == null ? "You haven't downloaded a backup yet." : `No backup for ${days} days.`) +
+      " Save one to Files, iCloud Drive or Google Drive.";
+  }
+}
+$("backup-now-btn").addEventListener("click", () => $("export-json-btn").click());
+$("backup-later-btn").addEventListener("click", () => {
+  localSet(snoozeKey(), String(Date.now() + SNOOZE_DAYS * 864e5));
+  renderBackupReminder();
+});
+
+// ==========================================
+// 14b. INSTALL HELP
+// ==========================================
+const INSTALL_KEY = "peoplelog-install-dismissed";
+const isInstalled = () =>
+  window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+function deviceType() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+  if (/Android/.test(ua)) return "android";
+  return "computer";
+}
+const INSTALL_STEPS = {
+  ios: ["iPhone or iPad", [
+    "Open this page in <strong>Safari</strong>. Other browsers on iPhone can't install it.",
+    "Tap the <strong>Share</strong> button (the square with an arrow pointing up).",
+    "Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>."
+  ]],
+  android: ["Android", [
+    "Open this page in <strong>Chrome</strong>.",
+    "Tap the <strong>&#8942;</strong> menu at the top right.",
+    "Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>), then <strong>Install</strong>."
+  ]],
+  computer: ["Computer", [
+    "Open this page in <strong>Chrome</strong> or <strong>Edge</strong>.",
+    "Click the <strong>install</strong> icon at the right of the address bar (a screen with a down arrow).",
+    "Click <strong>Install</strong>."
+  ]]
+};
+function installSection(key) {
+  const [title, steps] = INSTALL_STEPS[key];
+  return `<h3 class="field-label">${title}</h3><ol class="install-list">${steps.map((s) => `<li>${s}</li>`).join("")}</ol>`;
+}
+function openInstallHelp() {
+  const mine = deviceType();
+  const others = Object.keys(INSTALL_STEPS).filter((k) => k !== mine);
+  $("install-steps").innerHTML =
+    (isInstalled() ? `<p class="muted small-text">PeopleLog is already installed on this device. To add it to another one, open the same link there.</p>` : "") +
+    installSection(mine) +
+    `<details class="install-other"><summary>Other devices</summary>${others.map(installSection).join("")}</details>`;
+  openModal("install-modal");
+}
+function renderInstallBanner() {
+  $("install-banner").classList.toggle("hidden", isInstalled() || localGet(INSTALL_KEY) === "1");
+}
+["auth-install-btn", "install-how-btn", "settings-install-btn"].forEach((id) => $(id).addEventListener("click", openInstallHelp));
+$("install-dismiss-btn").addEventListener("click", () => {
+  localSet(INSTALL_KEY, "1");
+  renderInstallBanner();
 });
 
 $("restore-input").addEventListener("change", async (e) => {

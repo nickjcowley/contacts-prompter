@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=2.0.2" />
+  <link rel="stylesheet" href="./styles.css?v=2.1.0" />
 </head>
 <body>
   <!-- SIGN-IN -->
@@ -19,6 +19,7 @@
       <p class="muted">Remember the people you meet.</p>
       <button id="google-signin-btn" class="btn btn-primary btn-full">Sign in with Google</button>
       <p id="auth-error" class="error-text hidden"></p>
+      <button type="button" id="auth-install-btn" class="btn-link">How to install on your phone</button>
     </div>
   </main>
 
@@ -39,6 +40,26 @@
     </header>
 
     <p id="app-error" class="error-banner hidden"></p>
+
+    <div id="install-banner" class="info-banner hidden">
+      <span>Install PeopleLog on your home screen for quicker access.</span>
+      <span class="banner-actions">
+        <button type="button" id="install-how-btn" class="btn btn-secondary btn-sm">How?</button>
+        <button type="button" id="install-dismiss-btn" class="btn btn-icon" aria-label="Dismiss">&times;</button>
+      </span>
+    </div>
+
+    <!-- BACKUP REMINDER -->
+    <section id="backup-reminder" class="prompts hidden">
+      <div class="prompt-group">
+        <h3 class="field-label">Backup</h3>
+        <p id="backup-reminder-text" class="backup-text"></p>
+        <div class="btn-row">
+          <button type="button" id="backup-now-btn" class="btn btn-primary btn-sm">Download backup</button>
+          <button type="button" id="backup-later-btn" class="btn btn-secondary btn-sm">Remind me later</button>
+        </div>
+      </div>
+    </section>
 
     <!-- PROMPTS -->
     <section id="prompts-panel" class="prompts hidden">
@@ -260,7 +281,7 @@
           <input type="password" id="gemini-key-input" placeholder="AIza…" autocomplete="off" />
           <label for="gemini-model-input" class="mt-xs">Model</label>
           <input type="text" id="gemini-model-input" placeholder="gemini-flash-latest" />
-          <p class="muted small-text mt-xs">Use a key from a project with billing turned on, so Google doesn't use your notes to improve its products. Stored in your Firestore account.</p>
+          <p class="muted small-text mt-xs">Use a key from a project with billing turned on, so Google doesn't use your notes to improve its products. Stored in your Firestore account. If someone gave you access to PeopleLog, they'll enter their key here for you.</p>
           <button type="button" id="save-settings-btn" class="btn btn-primary btn-sm">Save</button>
           <span id="settings-status" class="small-text"></span>
         </div>
@@ -273,6 +294,13 @@
             <label class="btn btn-secondary btn-sm">Restore backup<input type="file" id="restore-input" accept="application/json" hidden /></label>
           </div>
           <span id="data-status" class="small-text"></span>
+          <p id="last-backup" class="muted small-text"></p>
+          <p class="muted small-text">The backup file isn't encrypted. Keep it somewhere private, such as your own iCloud Drive or Google Drive.</p>
+        </div>
+        <hr class="divider" />
+        <div class="form-group">
+          <label>Install on another device</label>
+          <div class="btn-row"><button type="button" id="settings-install-btn" class="btn btn-secondary btn-sm">How to install</button></div>
         </div>
         <hr class="divider" />
         <div class="space-between">
@@ -284,6 +312,25 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=2.0.2"></script>
+  <!-- INSTALL HELP -->
+  <div id="install-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Install PeopleLog</h2>
+        <button class="btn btn-icon close-modal" data-close="install-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="install-steps"></div>
+        <h3 class="field-label mt-xs">After installing</h3>
+        <ol class="install-list">
+          <li>Open PeopleLog from your home screen and tap <strong>Sign in with Google</strong>. Use the Google account you were given access with. Any other account can sign in but won't be able to load or save.</li>
+          <li>You don't need a Gemini key of your own. The person who gave you access adds theirs once, in <strong>&#9881; Settings &rarr; Gemini API key</strong> on your phone. Please don't copy it or share it.</li>
+          <li>Once a month, download a backup: <strong>&#9881; Settings &rarr; Download backup</strong>. PeopleLog reminds you when one is due.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=2.1.0"></script>
 </body>
 </html>
