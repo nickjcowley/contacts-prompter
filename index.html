@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=2.1.0" />
+  <link rel="stylesheet" href="./styles.css?v=2.1.1" />
 </head>
 <body>
   <!-- SIGN-IN -->
@@ -55,7 +55,7 @@
         <h3 class="field-label">Backup</h3>
         <p id="backup-reminder-text" class="backup-text"></p>
         <div class="btn-row">
-          <button type="button" id="backup-now-btn" class="btn btn-primary btn-sm">Download backup</button>
+          <button type="button" id="backup-now-btn" class="btn btn-primary btn-sm">Save backup</button>
           <button type="button" id="backup-later-btn" class="btn btn-secondary btn-sm">Remind me later</button>
         </div>
       </div>
@@ -290,10 +290,11 @@
           <label>Data</label>
           <div class="btn-row">
             <button type="button" id="open-import-btn" class="btn btn-secondary btn-sm">Bulk import (AI)</button>
-            <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm">Download backup</button>
-            <label class="btn btn-secondary btn-sm">Restore backup<input type="file" id="restore-input" accept="application/json" hidden /></label>
+            <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm">Save backup&hellip;</button>
+            <label class="btn btn-secondary btn-sm">Restore backup<input type="file" id="restore-input" accept=".json,.txt,application/json,text/plain" hidden /></label>
           </div>
           <span id="data-status" class="small-text"></span>
+          <p class="muted small-text">Save backup opens your phone's share menu: choose Google Drive, OneDrive, Files or iCloud Drive. <button type="button" id="download-json-btn" class="btn-link btn-link-inline">Download to this device instead</button></p>
           <p id="last-backup" class="muted small-text"></p>
           <p class="muted small-text">The backup file isn't encrypted. Keep it somewhere private, such as your own iCloud Drive or Google Drive.</p>
         </div>
@@ -325,12 +326,12 @@
         <ol class="install-list">
           <li>Open PeopleLog from your home screen and tap <strong>Sign in with Google</strong>. Use the Google account you were given access with. Any other account can sign in but won't be able to load or save.</li>
           <li>You don't need a Gemini key of your own. The person who gave you access adds theirs once, in <strong>&#9881; Settings &rarr; Gemini API key</strong> on your phone. Please don't copy it or share it.</li>
-          <li>Once a month, download a backup: <strong>&#9881; Settings &rarr; Download backup</strong>. PeopleLog reminds you when one is due.</li>
+          <li>Once a month, save a backup: <strong>&#9881; Settings &rarr; Save backup</strong>, then choose Google Drive, OneDrive or Files. PeopleLog reminds you when one is due.</li>
         </ol>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=2.1.0"></script>
+  <script type="module" src="./app.js?v=2.1.1"></script>
 </body>
 </html>

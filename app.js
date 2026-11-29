@@ -1363,21 +1363,52 @@ $("bulk-save-btn").addEventListener("click", async () => {
 // ==========================================
 // 14. BACKUP & RESTORE
 // ==========================================
-$("export-json-btn").addEventListener("click", () => {
-  const data = { app: "PeopleLog", version: 2, exportedAt: new Date().toISOString(), people };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `peoplelog-backup-${todayISO()}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+// Save backup: offers the phone's share menu (Google Drive, OneDrive, Files, email…)
+// where the browser supports sharing files; otherwise, or on request, downloads it.
+function backupJson() {
+  return JSON.stringify({ app: "PeopleLog", version: 2, exportedAt: new Date().toISOString(), people }, null, 2);
+}
+function markBackedUp(how) {
   settings.lastBackupAt = new Date().toISOString();
   setDoc(settingsRef(), { lastBackupAt: settings.lastBackupAt }, { merge: true }).catch((err) =>
     console.warn("Could not record backup date:", err.message)
   );
+  $("data-status").textContent = how;
+  setTimeout(() => ($("data-status").textContent = ""), 4000);
   renderBackupReminder();
-});
+}
+function downloadBackup(json, name) {
+  const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  markBackedUp("Backup downloaded.");
+}
+async function saveBackup(forceDownload) {
+  const json = backupJson(), base = `peoplelog-backup-${todayISO()}`;
+  if (!forceDownload && navigator.share && navigator.canShare) {
+    // Android's Chrome won't share .json files, so fall back to the same contents as .txt
+    for (const [name, type] of [[base + ".json", "application/json"], [base + ".txt", "text/plain"]]) {
+      const file = new File([json], name, { type });
+      let can = false;
+      try { can = navigator.canShare({ files: [file] }); } catch { /* unsupported */ }
+      if (!can) continue;
+      try {
+        await navigator.share({ files: [file], title: "PeopleLog backup" });
+        markBackedUp("Backup saved.");
+        return;
+      } catch (err) {
+        if (err.name === "AbortError") return; // closed the share menu: nothing saved
+        break; // sharing failed for another reason: download instead
+      }
+    }
+  }
+  downloadBackup(json, base + ".json");
+}
+$("export-json-btn").addEventListener("click", () => saveBackup(false));
+$("download-json-btn").addEventListener("click", () => saveBackup(true));
 
 // Monthly backup reminder. The last backup date is kept in your own settings,
 // so it follows you across devices; "Remind me later" is remembered on this device only.
@@ -1401,7 +1432,7 @@ function renderBackupReminder() {
       " Save one to Files, iCloud Drive or Google Drive.";
   }
 }
-$("backup-now-btn").addEventListener("click", () => $("export-json-btn").click());
+$("backup-now-btn").addEventListener("click", () => saveBackup(false));
 $("backup-later-btn").addEventListener("click", () => {
   localSet(snoozeKey(), String(Date.now() + SNOOZE_DAYS * 864e5));
   renderBackupReminder();
