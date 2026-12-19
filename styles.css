@@ -91,6 +91,11 @@ h2 { font-size: 1.25rem; }
   cursor: pointer; padding: 0 0.4rem; min-width: 36px; min-height: 36px; line-height: 1;
 }
 .btn-x:hover { color: var(--danger); }
+.btn-x.btn-edit { font-size: 1.1rem; }
+.btn-x.btn-edit:hover { color: var(--primary); }
+.timeline-actions { display: flex; align-items: flex-start; flex-shrink: 0; }
+.note-edit { display: flex; flex-direction: column; }
+.note-edit .note-edit-actions { justify-content: flex-end; }
 
 /* Inputs */
 input[type="text"], input[type="search"], input[type="password"], input[type="date"], select, textarea {

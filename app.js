@@ -619,6 +619,7 @@ function renderList() {
 // ==========================================
 function openPerson(id) {
   activePersonId = id;
+  editingNoteId = null;
   setFdate($("p-note-date"), todayISO(), { requireYear: true });
   setFdate($("p-date-value"), "");
   renderPerson();
@@ -689,23 +690,85 @@ function renderPerson() {
       .join("");
   sel.value = keep;
 
-  // Notes
+  // Notes (left alone while one is being edited, so a sync doesn't wipe the typing)
+  if (!editingNoteId || !(p.notes || {})[editingNoteId]) {
+    editingNoteId = null;
+    renderNotes(p);
+  }
+}
+
+let editingNoteId = null;
+
+function renderNotes(p) {
   const notes = notesOf(p);
   $("p-notes").innerHTML = notes.length
     ? notes
-        .map(
-          (n) => `
+        .map((n) =>
+          n.id === editingNoteId
+            ? `
+      <form class="timeline-item note-form note-edit" data-note-edit-form="${escapeHtml(n.id)}">
+        <div class="fdate">${fdateHtml(n.date, { requireYear: true })}</div>
+        <input type="text" class="ne-location" placeholder="Where (optional)" value="${escapeHtml(n.location || "")}" />
+        <p class="error-text hidden"></p>
+        <textarea class="ne-text" rows="4" required>${escapeHtml(n.text || "")}</textarea>
+        <div class="btn-row note-edit-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-note-cancel="1">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </form>`
+            : `
       <div class="timeline-item">
         <div>
           <div class="timeline-meta">${escapeHtml(fmtDate(n.date) || "Undated")}${n.location ? " · " + escapeHtml(n.location) : ""}</div>
           <div class="preserve-lines">${escapeHtml(n.text)}</div>
         </div>
-        <button class="btn-x" data-note-del="${escapeHtml(n.id)}" aria-label="Delete note">&times;</button>
+        <div class="timeline-actions">
+          <button class="btn-x btn-edit" data-note-edit="${escapeHtml(n.id)}" aria-label="Edit note" title="Edit note">&#9998;</button>
+          <button class="btn-x" data-note-del="${escapeHtml(n.id)}" aria-label="Delete note" title="Delete note">&times;</button>
+        </div>
       </div>`
         )
         .join("")
     : `<span class="muted small-text">No notes yet.</span>`;
 }
+
+function editNote(id) {
+  const p = people.find((x) => x.id === activePersonId);
+  if (!p) return;
+  editingNoteId = id;
+  renderNotes(p);
+  const ta = $("p-notes").querySelector(".ne-text");
+  if (ta) {
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  }
+}
+
+$("p-notes").addEventListener("submit", async (e) => {
+  const form = e.target.closest("[data-note-edit-form]");
+  if (!form) return;
+  e.preventDefault();
+  const id = form.dataset.noteEditForm;
+  const text = form.querySelector(".ne-text").value.trim();
+  if (!text) return;
+  const r = readFdate(form.querySelector(".fdate"), { requireYear: true });
+  const err = form.querySelector(".error-text");
+  if (r.error) {
+    err.textContent = r.error;
+    err.classList.remove("hidden");
+    return;
+  }
+  const now = Date.now();
+  const location = form.querySelector(".ne-location").value.trim();
+  editingNoteId = null;
+  await updateDoc(personRef(activePersonId), {
+    [`notes.${id}.date`]: r.value,
+    [`notes.${id}.location`]: location,
+    [`notes.${id}.text`]: text,
+    [`notes.${id}.editedAt`]: now,
+    updatedAt: now
+  });
+});
 
 // Delegated handlers on the person page
 $("person-modal").addEventListener("click", async (e) => {
@@ -719,6 +782,11 @@ $("person-modal").addEventListener("click", async (e) => {
     await updateDoc(ref, { [`followUps.${t.dataset.fuDel}`]: deleteField(), updatedAt: Date.now() });
   } else if (t.dataset.dateDel) {
     await updateDoc(ref, { [`dates.${t.dataset.dateDel}`]: deleteField(), updatedAt: Date.now() });
+  } else if (t.dataset.noteEdit) {
+    editNote(t.dataset.noteEdit);
+  } else if (t.dataset.noteCancel) {
+    editingNoteId = null;
+    renderNotes(p);
   } else if (t.dataset.noteDel) {
     if (!confirm("Delete this note?")) return;
     await updateDoc(ref, { [`notes.${t.dataset.noteDel}`]: deleteField(), updatedAt: Date.now() });
